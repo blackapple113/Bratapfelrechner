@@ -1,12 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./src/**/*.{html,js}",
-    "./img/punsch.jpg"
-  ],
+  content: ["./src/**/*.{html,js}"],
   theme: {
-    extend: {},
-  },
-  plugins: [],
-}
-
+    extend: {
+      colors: {
+        market: { gold: "#f1c676", ink: "#132237" }
+      }
+    }
+  }
+};
