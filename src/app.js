@@ -844,7 +844,7 @@ function renderSummary() {
   el.resetButton.disabled = !hasCurrentOrder() && state.cashCents === 0;
 }
 
-function renderCashKeys() {
+function renderCashKeys(coinsGrid, notesGrid, addValue) {
   const coinFragment = document.createDocumentFragment();
   const noteFragment = document.createDocumentFragment();
 
@@ -853,7 +853,7 @@ function renderCashKeys() {
     button.type = "button";
     button.className = `cash-key ${entry.type}`;
     button.textContent = `${entry.label} €`;
-    button.addEventListener("click", () => addCash(entry.valueCents));
+    button.addEventListener("click", () => addValue(entry.valueCents));
 
     if (entry.type === "coin") {
       coinFragment.appendChild(button);
@@ -862,8 +862,8 @@ function renderCashKeys() {
     }
   }
 
-  el.cashCoinsGrid.replaceChildren(coinFragment);
-  el.cashNotesGrid.replaceChildren(noteFragment);
+  coinsGrid.replaceChildren(coinFragment);
+  notesGrid.replaceChildren(noteFragment);
 }
 
 function renderHistory() {
@@ -1282,6 +1282,10 @@ document.getElementById("tab-create").addEventListener("submit", event => {
 });
 tabBook.addEventListener("click", () => bookOrder(selectedTabId));
 tabCash.addEventListener("input", renderTabPayment);
+for (const input of [el.cashInput, tabCash]) {
+  input.addEventListener("focus", () => input.select());
+  input.addEventListener("click", () => input.select());
+}
 document.getElementById("tab-payment").addEventListener("submit", settleTab);
 document.getElementById("tab-discard").addEventListener("click", () => {
   const id = selectedTabId;
@@ -1347,7 +1351,20 @@ document.addEventListener("keydown", event => {
 
 refreshRegister().catch(error => { tabsButton.title = storageMessage(error); });
 renderStaticKeys();
-renderCashKeys();
+renderCashKeys(el.cashCoinsGrid, el.cashNotesGrid, addCash);
+renderCashKeys(
+  document.getElementById("tab-coins-grid"),
+  document.getElementById("tab-notes-grid"),
+  cents => {
+    const input = tabCash.value.trim();
+    if (input && !/^\d+(?:[,.]\d{1,2})?$/.test(input)) {
+      renderTabPayment();
+      return;
+    }
+    tabCash.value = formatCashInput(parseMoneyToCents(input) + cents);
+    renderTabPayment();
+  }
+);
 render();
 renderHistory();
 updateFullscreenButton();
