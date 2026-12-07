@@ -76,13 +76,17 @@ button:active:enabled { filter: brightness(.91); }
 .meta-label { font-size: .72rem; color: #bed0e6; }
 .meta-value { font-weight: 650; }
 .negative { color: #ffb3a5; }
+.receipt-row { display: flex; align-items: center; gap: 6px; border-top: 1px solid #3b5371; }
+.receipt-row .reset-button { @apply min-h-[44px] rounded-lg px-3 text-sm; }
+.receipt-row .reset-button:disabled { visibility: hidden; }
 .receipt {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
   height: 49px;
   overflow-x: auto;
-  border-top: 1px solid #3b5371;
   scrollbar-width: thin;
 }
 .receipt:empty::before { content: "Noch keine Positionen"; color: #b3c4d9; font-size: .82rem; }
@@ -177,7 +181,7 @@ button:active:enabled { filter: brightness(.91); }
 .cash-toggle-icon { font-size: 1.15rem; }
 .cash-toggle-main { font-weight: 650; }
 .bottom-actions {
-  flex: none; display: grid; grid-template-columns: auto auto 1fr; gap: var(--gap);
+  flex: none; display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); gap: var(--gap);
   padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line);
 }
 .bottom-actions button, .cash-ok, .history-header button, .sheet-close, .cash-clear, .cash-key {
@@ -264,9 +268,11 @@ button:active:enabled { filter: brightness(.91); }
 .tab-action.primary { @apply bg-market-gold text-market-ink; }
 .tab-action:disabled { opacity: .5; }
 .tab-back { @apply text-market-gold; }
-.tab-entry { @apply flex items-center justify-between gap-2 rounded-lg border text-left; border-color: var(--line); }
-.tab-entry button { @apply min-h-[44px] px-3; }
-.tab-entry .tab-open { @apply flex flex-1 min-w-0 flex-col items-start justify-center py-2; overflow-wrap: anywhere; }
+.tab-entry {
+  @apply flex w-full min-h-[52px] min-w-0 flex-col items-start justify-center rounded-lg border px-3 py-2 text-left;
+  background: #203650; border-color: var(--line); overflow-wrap: anywhere;
+}
+.tab-entry:hover, .tab-entry:focus-visible { background: #2b4564; }
 .tab-entry small, .tab-round li { color: var(--muted); }
 .tab-balance { @apply my-3 flex items-center justify-between gap-2 border-t pt-3; border-color: var(--line); }
 .tab-balance strong { @apply text-2xl text-market-gold; }
@@ -274,4 +280,4 @@ button:active:enabled { filter: brightness(.91); }
 .tab-round summary { cursor: pointer; }
 .tab-round ul { @apply mt-1 text-sm; }
 #tabs-title { overflow-wrap: anywhere; }
-#sale-status:not(:empty) { @apply py-1 text-sm text-market-gold; }
+#sale-status:not(:empty) { @apply py-1 text-sm text-market-gold; overflow-wrap: anywhere; }

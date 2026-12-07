@@ -51,7 +51,10 @@
       </div>
 
       <p id="sale-status" role="status"></p>
-      <div id="receipt" class="receipt" aria-label="Aktueller Bon"></div>
+      <div class="receipt-row">
+        <div id="receipt" class="receipt" aria-label="Aktueller Bon"></div>
+        <button id="reset-button" class="reset-button" type="button" aria-label="Aktuellen Bon leeren" disabled>Leeren</button>
+      </div>
     </section>
 
     <section class="content">
@@ -97,8 +100,8 @@
         aria-label="Bestellprotokoll öffnen"
         title="Bestellprotokoll"
       >Verlauf</button>
-      <button id="reset-button" class="reset-button" type="button">Zurücksetzen</button>
-      <button id="complete-button" class="complete-button" type="button" disabled>Abschließen</button>
+      <button id="book-button" type="button" class="tabs-button" aria-haspopup="dialog" disabled>Auf Deckel</button>
+      <button id="complete-button" class="complete-button" type="button" disabled>Sofort abrechnen</button>
     </section>
   </main>
 
@@ -171,14 +174,15 @@
       <button id="tabs-close" class="sheet-close" type="button" aria-label="Deckelansicht schließen">×</button>
     </div>
     <div id="tab-overview">
+      <p id="tab-pick-hint" class="mt-2 text-sm" hidden></p>
+      <div id="tab-list" class="mt-3 grid gap-2"></div>
       <form id="tab-create" class="mt-4">
         <label for="tab-name" class="field-label">Neuen Deckel öffnen</label>
         <div class="flex gap-2">
           <input id="tab-name" class="field flex-1 min-w-0" placeholder="Gruppenname" aria-label="Gruppenname" required maxlength="60" autocomplete="off">
-          <button class="tab-action" type="submit">Öffnen</button>
+          <button id="tab-create-action" class="tab-action" type="submit">Öffnen</button>
         </div>
       </form>
-      <div id="tab-list" class="mt-4 grid gap-2"></div>
     </div>
     <section id="tab-detail" hidden>
       <button type="button" id="tabs-back" class="tab-back">‹ Alle Deckel</button>

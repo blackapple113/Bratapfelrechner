@@ -6,8 +6,8 @@ Ein Tipp auf ein Produkt legt eine Portion auf den Bon. Zusätze gelten für die
 
 ## Deckel
 
-1. **Deckel** antippen, Gruppennamen eingeben und **Öffnen** wählen.
-2. Eine Bestellung wie gewohnt zusammenstellen. Unter **Deckel** bei der Gruppe **Bon buchen** antippen. Die Kasse ist sofort wieder frei für die nächste Bestellung. Auch Pfandrückgaben können auf den Deckel gebucht werden.
+1. Eine Bestellung wie gewohnt zusammenstellen. Unten **Auf Deckel** wählen und den Gruppennamen antippen. Damit ist die Runde gebucht. Auch Pfandrückgaben lassen sich so erfassen.
+2. Für die erste Runde einer neuen Gruppe den Namen eingeben und **Anlegen & buchen** wählen. Die Bestätigung zeigt den Betrag der Runde und den neuen Deckelstand.
 3. Zum Kassieren unter **Deckel** den Gruppennamen antippen. Jede Runde lässt sich aufklappen. Bei Bedarf den gegebenen Barbetrag eintragen und **Deckel abrechnen** wählen. Die Gruppe erscheint mit ihrer Gesamtrechnung im Verlauf.
 
 Offene Deckel und die letzten 50 abgerechneten Bestellungen bleiben im Browser auf diesem Gerät gespeichert. Für eine Schicht dieselbe Website bzw. dieselbe lokale Datei im selben Browser verwenden. Ein gewöhnlicher Bon wird beim Buchen oder Abschließen gespeichert.

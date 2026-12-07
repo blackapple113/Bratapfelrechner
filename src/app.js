@@ -839,7 +839,8 @@ function renderSummary() {
   el.itemCount.textContent =
     state.items.length === 1 ? "1 Artikel" : `${state.items.length} Artikel`;
 
-  el.completeButton.disabled = !hasCurrentOrder();
+  bookButton.disabled = !hasCurrentOrder();
+  el.completeButton.disabled = bookButton.disabled;
   el.resetButton.disabled = !hasCurrentOrder() && state.cashCents === 0;
 }
 
@@ -1047,6 +1048,7 @@ function render() {
 
 
 const tabsButton = document.getElementById("tabs-button");
+const bookButton = document.getElementById("book-button");
 const tabsDialog = document.getElementById("tabs-dialog");
 const tabName = document.getElementById("tab-name");
 const tabCash = document.getElementById("tab-cash");
@@ -1055,6 +1057,7 @@ const tabBook = document.getElementById("tab-book");
 const tabSettle = document.getElementById("tab-settle");
 let selectedTabId = null;
 let savingTab = false;
+let pickingTab = false;
 
 function roundCount(count) {
   return `${count} ${count === 1 ? "Runde" : "Runden"}`;
@@ -1100,30 +1103,23 @@ function renderTabList() {
   const list = document.getElementById("tab-list");
   list.replaceChildren();
   if (!state.tabs.length) {
-    list.textContent = "Aktuell sind keine Deckel offen.";
+    if (!pickingTab) list.textContent = "Aktuell sind keine Deckel offen.";
     return;
   }
   for (const tab of state.tabs) {
-    const row = document.createElement("div");
+    const row = document.createElement("button");
+    row.type = "button";
     row.className = "tab-entry";
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "tab-open";
     const name = document.createElement("strong");
     name.textContent = tab.name;
     const balance = document.createElement("small");
     balance.textContent = `${roundCount(tab.orders.length)} · ${formatMoney(tabTotal(tab))}`;
-    open.append(name, balance);
-    open.addEventListener("click", () => showTab(tab.id));
-    row.append(open);
-    if (hasCurrentOrder()) {
-      const book = document.createElement("button");
-      book.type = "button";
-      book.className = "tab-action";
-      book.textContent = "Bon buchen";
-      book.setAttribute("aria-label", `Bon auf ${tab.name} buchen`);
-      book.addEventListener("click", () => bookOrder(tab.id));
-      row.append(book);
+    row.append(name, balance);
+    if (pickingTab) {
+      row.setAttribute("aria-label", `Bon auf ${tab.name} buchen`);
+      row.addEventListener("click", () => bookOrder(tab.id));
+    } else {
+      row.addEventListener("click", () => showTab(tab.id));
     }
     list.append(row);
   }
@@ -1165,7 +1161,16 @@ function renderTabDetail(tab) {
 
 function renderTabs() {
   const tab = selectedTab();
-  document.getElementById("tabs-title").textContent = tab?.name ?? "Offene Deckel";
+  const pickerHint = document.getElementById("tab-pick-hint");
+  document.getElementById("tabs-title").textContent = pickingTab ? "Auf welchen Deckel?" : tab?.name ?? "Offene Deckel";
+  pickerHint.hidden = !pickingTab;
+  if (pickingTab) {
+    const total = formatMoney(calculateTotalCents());
+    pickerHint.textContent = state.tabs.length
+      ? `Gruppe antippen, um den Bon über ${total} zu buchen.`
+      : `Neue Gruppe für den Bon über ${total} anlegen.`;
+  }
+  document.getElementById("tab-create-action").textContent = pickingTab ? "Anlegen & buchen" : "Öffnen";
   document.getElementById("tab-overview").hidden = Boolean(tab);
   document.getElementById("tab-detail").hidden = !tab;
   if (tab) renderTabDetail(tab);
@@ -1189,17 +1194,30 @@ async function changeTab(change, afterSave) {
   }
 }
 
-function bookOrder(id) {
+function bookOrder(id, newGroupName) {
   if (!hasCurrentOrder()) return;
   const order = createHistorySnapshot();
   order.cashCents = 0;
   order.changeCents = null;
-  changeTab(data => requireTab(data, id).orders.push(order), () => {
+  changeTab(data => {
+    const tab = newGroupName ? createTab(data, id, newGroupName) : requireTab(data, id);
+    tab.orders.push(order);
+  }, () => {
     resetCurrentOrder();
     tabsDialog.close();
+    const tab = requireTab(state, id);
     document.getElementById("sale-status").textContent =
-      `Bon auf ${requireTab(state, id).name} gebucht · ${formatMoney(order.totalCents)}`;
+      `${formatMoney(order.totalCents)} auf ${tab.name} gebucht · Deckelstand ${formatMoney(tabTotal(tab))}`;
   });
+}
+
+function createTab(data, id, name) {
+  if (data.tabs.some(tab => tab.name.toLocaleLowerCase("de") === name.toLocaleLowerCase("de"))) {
+    throw new RegisterConflict("Für diese Gruppe ist bereits ein Deckel offen.");
+  }
+  const tab = { id, name, orders: [] };
+  data.tabs.push(tab);
+  return tab;
 }
 
 function settleTab(event) {
@@ -1230,7 +1248,8 @@ function settleTab(event) {
   });
 }
 
-tabsButton.addEventListener("click", async () => {
+async function openTabs(forBooking) {
+  pickingTab = forBooking;
   tabName.value = "";
   showTab(null);
   tabsDialog.showModal();
@@ -1240,7 +1259,9 @@ tabsButton.addEventListener("click", async () => {
   } catch (error) {
     tabNotice.textContent = storageMessage(error);
   }
-});
+}
+tabsButton.addEventListener("click", () => openTabs(false));
+bookButton.addEventListener("click", () => openTabs(true));
 tabsDialog.addEventListener("cancel", event => { if (savingTab) event.preventDefault(); });
 document.getElementById("tabs-close").addEventListener("click", () => tabsDialog.close());
 document.getElementById("tabs-back").addEventListener("click", () => showTab(null));
@@ -1253,12 +1274,11 @@ document.getElementById("tab-create").addEventListener("submit", event => {
     return;
   }
   const id = generateUid();
-  changeTab(data => {
-    if (data.tabs.some(tab => tab.name.toLocaleLowerCase("de") === name.toLocaleLowerCase("de"))) {
-      throw new RegisterConflict("Für diese Gruppe ist bereits ein Deckel offen.");
-    }
-    data.tabs.push({id, name, orders: []});
-  }, () => { tabName.value = ""; showTab(id); });
+  if (pickingTab) {
+    bookOrder(id, name);
+  } else {
+    changeTab(data => createTab(data, id, name), () => { tabName.value = ""; showTab(id); });
+  }
 });
 tabBook.addEventListener("click", () => bookOrder(selectedTabId));
 tabCash.addEventListener("input", renderTabPayment);
