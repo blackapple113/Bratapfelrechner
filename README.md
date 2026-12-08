@@ -4,6 +4,10 @@ Mobile Kasse für den Weihnachtsmarktstand. [Kasse über raw.githack öffnen](ht
 
 Ein Tipp auf ein Produkt legt eine Portion auf den Bon. Zusätze gelten für die ausgewählte Portion. Das Minus auf dem Bon entfernt eine Portion. Die 10er-Karte für Bratapfelpunsch kostet 35 € und wird ohne Becherpfand verkauft.
 
+Quittensaft kostet 4 € und wird wie Bratapfelpunsch mit Becherpfand sowie optional Amaretto oder Calvados verkauft. Sobald Punsch oder Quittensaft auf dem Bon steht, wählt man bei **10er-Karte** mit Minus und Plus, wie viele Getränke darüber bezahlt werden. Ein Kartenfeld deckt den Getränkepreis von 4 €. Pfand und Zusätze werden separat berechnet. Der Kartenkauf kostet 35 €. Die Karte und ihr Restbestand werden am Stand kontrolliert.
+
+Bei einem Deckel kann die Karte bereits beim Buchen einer Runde oder erst bei der gemeinsamen Abrechnung eingesetzt werden. Der Verlauf zeigt die eingelösten Kartenfelder.
+
 ## Deckel
 
 1. Eine Bestellung wie gewohnt zusammenstellen. Unten **Auf Deckel** wählen und den Gruppennamen antippen. Damit ist die Runde gebucht. Auch Pfandrückgaben lassen sich so erfassen.

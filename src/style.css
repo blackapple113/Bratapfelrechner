@@ -347,3 +347,33 @@ button:active:enabled { filter: brightness(.91); }
   .card-payment { padding: 0; }
   .card-payment button { min-height: 40px; }
 }
+
+.sheet-backdrop {
+  top: var(--visible-top, 0px);
+  bottom: auto;
+  height: var(--visible-height, 100dvh);
+}
+#tabs-dialog {
+  position: fixed;
+  top: var(--visible-top, 0px);
+  bottom: auto;
+  max-height: var(--visible-height, 100dvh);
+  margin: 0 auto;
+}
+.confirm-dialog {
+  position: fixed;
+  top: var(--visible-top, 0px);
+  bottom: auto;
+  width: min(calc(100% - 32px), 440px);
+  max-height: var(--visible-height, 100dvh);
+  margin: 16px auto;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.confirm-dialog::backdrop { background: #030b16ce; }
+.confirm-dialog p { margin: 12px 0; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+#history-error { color: #ffb3a5; }

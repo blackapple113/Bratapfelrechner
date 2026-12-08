@@ -124,6 +124,16 @@
     <section id="history-list" class="history-list"></section>
   </main>
 
+  <dialog id="history-confirm" class="confirm-dialog" aria-labelledby="history-confirm-title">
+    <h2 id="history-confirm-title" class="sheet-title">Verlauf leeren?</h2>
+    <p>Alle gespeicherten Bestellungen werden gelöscht.</p>
+    <div class="confirm-actions">
+      <button id="history-cancel" class="tab-action" type="button">Abbrechen</button>
+      <button id="history-confirm-clear" class="tab-action primary" type="button">Verlauf leeren</button>
+    </div>
+    <p id="history-error" role="alert"></p>
+  </dialog>
+
   <div id="cash-backdrop" class="sheet-backdrop" aria-hidden="true">
     <section
       class="cash-sheet"

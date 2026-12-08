@@ -143,8 +143,12 @@ const el = {
 };
 
 function vibrate(duration = 12) {
-  if ("vibrate" in navigator) {
-    navigator.vibrate(duration);
+  if (typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(duration);
+    } catch (error) {
+      console.debug("Vibration nicht verfügbar:", error);
+    }
   }
 }
 
@@ -476,15 +480,17 @@ async function clearHistory() {
     return;
   }
 
-  if (!window.confirm("Bestellprotokoll wirklich vollständig leeren?")) {
-    return;
-  }
-
+  const confirmDialog = document.getElementById("history-confirm");
+  const confirmButton = document.getElementById("history-confirm-clear");
+  confirmButton.disabled = true;
   try {
     applyRegister(await register.update(data => { data.history = []; }));
     renderHistory();
+    confirmDialog.close();
   } catch (error) {
-    window.alert(storageMessage(error));
+    document.getElementById("history-error").textContent = storageMessage(error);
+  } finally {
+    confirmButton.disabled = false;
   }
 }
 
@@ -1362,7 +1368,7 @@ document.addEventListener("click", event => {
   if (button && !button.disabled) {
     vibrate();
   }
-});
+}, true);
 
 el.cashToggle.addEventListener("click", openCashSheet);
 el.cashClose.addEventListener("click", closeCashSheet);
@@ -1392,14 +1398,21 @@ el.completeButton.addEventListener("click", completeOrder);
 
 el.historyButton.addEventListener("click", openHistory);
 el.historyBack.addEventListener("click", closeHistory);
-el.historyClear.addEventListener("click", clearHistory);
+const historyConfirm = document.getElementById("history-confirm");
+el.historyClear.addEventListener("click", () => {
+  document.getElementById("history-error").textContent = "";
+  historyConfirm.showModal();
+  document.getElementById("history-cancel").focus();
+});
+document.getElementById("history-cancel").addEventListener("click", () => historyConfirm.close());
+document.getElementById("history-confirm-clear").addEventListener("click", clearHistory);
 
 el.fullscreenButton.addEventListener("click", toggleFullscreen);
 document.addEventListener("fullscreenchange", updateFullscreenButton);
 document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
 
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || tabsDialog.open) {
+  if (event.key !== "Escape" || tabsDialog.open || historyConfirm.open) {
     return;
   }
 
@@ -1409,6 +1422,38 @@ document.addEventListener("keydown", event => {
     closeHistory();
   }
 });
+
+// Die sichtbare Fläche verkleinert sich beim Öffnen der Bildschirmtastatur.
+function updateVisibleViewport() {
+  const viewport = window.visualViewport;
+  const root = document.documentElement;
+  root.style.setProperty("--visible-top", `${viewport?.offsetTop ?? 0}px`);
+  root.style.setProperty("--visible-height", `${viewport?.height ?? window.innerHeight}px`);
+
+  const input = document.activeElement;
+  if (!(input instanceof HTMLInputElement)) return;
+  const container = input.closest("#tabs-dialog, .cash-sheet");
+  if (!container) return;
+
+  requestAnimationFrame(() => {
+    const field = input.getBoundingClientRect();
+    const area = container.getBoundingClientRect();
+    const bottom = Math.min(area.bottom, (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight));
+    if (field.bottom > bottom - 12) container.scrollTop += field.bottom - bottom + 12;
+    if (field.top < area.top + 12) container.scrollTop -= area.top + 12 - field.top;
+  });
+}
+
+window.visualViewport?.addEventListener("resize", updateVisibleViewport);
+window.visualViewport?.addEventListener("scroll", updateVisibleViewport);
+window.addEventListener("resize", updateVisibleViewport);
+document.addEventListener("focusin", event => {
+  if (event.target instanceof HTMLInputElement) {
+    updateVisibleViewport();
+    setTimeout(updateVisibleViewport, 350);
+  }
+});
+updateVisibleViewport();
 
 refreshRegister().catch(error => { tabsButton.title = storageMessage(error); });
 renderStaticKeys();
