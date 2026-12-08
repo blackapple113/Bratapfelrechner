@@ -12,14 +12,6 @@ const products = [
     allowedAddons: ["amaretto", "calvados"]
   },
   {
-    id: "quittensaft",
-    name: "Quittensaft",
-    shortName: "Quittensaft",
-    priceCents: 400,
-    depositId: "pfd_becher",
-    allowedAddons: ["amaretto", "calvados"]
-  },
-  {
     id: "zapfel",
     name: "Zapfel",
     shortName: "Zapfel",
@@ -28,12 +20,12 @@ const products = [
     allowedAddons: ["amaretto", "calvados"]
   },
   {
-    id: "apfel",
-    name: "Bratapfel",
-    shortName: "Bratapfel",
+    id: "quittensaft",
+    name: "Quittensaft",
+    shortName: "Quittensaft",
     priceCents: 400,
     depositId: "pfd_becher",
-    allowedAddons: ["vanille", "zimtzucker"]
+    allowedAddons: ["amaretto", "calvados"]
   },
   {
     id: "likoer",
@@ -42,6 +34,14 @@ const products = [
     priceCents: 300,
     depositId: "pfd_glas",
     allowedAddons: []
+  },
+  {
+    id: "apfel",
+    name: "Bratapfel",
+    shortName: "Bratapfel",
+    priceCents: 400,
+    depositId: "pfd_becher",
+    allowedAddons: ["vanille", "zimtzucker"]
   },
   {
     id: "punschkarte",

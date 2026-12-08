@@ -299,7 +299,7 @@ button:active:enabled { filter: brightness(.91); }
 }
 .card-payment button:disabled { opacity: .4; }
 .card-payment strong { min-width: 24px; text-align: center; color: #ffda8b; }
-.key[data-product="quittensaft"] { background-image: linear-gradient(135deg, #714b29, #253b55); }
+[data-product="quittensaft"] { --photo: url("../img/quittensaft.jpg"); }
 .key[data-product="punschkarte"] { grid-column: auto; min-width: 0; }
 @media (max-height: 740px) {
   .key-primary { min-height: 48px; }
@@ -315,7 +315,7 @@ button:active:enabled { filter: brightness(.91); }
   :root { --secondary-height: 58px; }
 }
 @media (max-width: 719px) and (max-height: 740px) {
-  .main-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .main-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .key-primary { min-height: 51px; padding: 5px; }
   .key-primary .key-name { font-size: .79rem; }
   .key-primary .key-price { font-size: .73rem; }
@@ -330,7 +330,7 @@ button:active:enabled { filter: brightness(.91); }
   .cash-toggle { min-height: 40px; }
 }
 @media (max-width: 719px) {
-  .main-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .main-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .key-primary { min-height: 58px; padding: 5px; }
   .key-primary .key-name { font-size: .82rem; }
   .key[data-product="punschkarte"] { min-height: 58px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 5px; }
@@ -377,3 +377,91 @@ button:active:enabled { filter: brightness(.91); }
 .confirm-dialog p { margin: 12px 0; }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
 #history-error { color: #ffb3a5; }
+
+/* Platz für Kameraaussparungen und die Bildschirmtastatur lassen. */
+#tabs-dialog, .confirm-dialog {
+  top: calc(var(--visible-top, 0px) + env(safe-area-inset-top, 0px) + 12px + (var(--visible-height, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px) / 2);
+  bottom: auto;
+  transform: translateY(-50%);
+  max-height: max(0px, calc(var(--visible-height, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px));
+  margin: 0 auto;
+}
+
+/* Verkaufskacheln stehen für die häufigsten Eingaben im Vordergrund. */
+@media (max-width: 719px) {
+  .key-primary,
+  .key[data-product="punschkarte"] {
+    min-height: clamp(72px, 9dvh, 96px);
+    padding: 8px 10px;
+  }
+  .key-primary .key-name { font-size: .98rem; }
+  .key-primary .key-price { font-size: .82rem; }
+  .addon-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .key-addon, .deposit-grid .key-deposit {
+    min-height: 50px;
+    height: 50px;
+    padding: 5px;
+  }
+  .key-addon .key-name { font-size: .74rem; }
+  .key-addon .key-price { font-size: .7rem; }
+}
+@media (min-width: 720px) and (min-height: 480px) {
+  .key[data-product="punschkarte"] { min-height: clamp(100px, 18vh, 160px); }
+}
+
+/* Der verfügbare Platz im Bedienfeld wird auf die Kachelgruppen verteilt. */
+@media (min-height: 541px) {
+  .content {
+    align-content: stretch;
+  }
+
+  .sale-section, .addon-section, .deposit-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .main-grid, .addon-grid, .deposit-grid {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .main-grid {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+
+  .main-grid .key, .addon-grid .key, .deposit-grid .key {
+    height: 100%;
+  }
+}
+
+@media (max-width: 719px) and (min-height: 541px) {
+  .content {
+    grid-template-rows: minmax(230px, 3.6fr) minmax(82px, .8fr) minmax(80px, .8fr) auto;
+  }
+
+  .key-primary, .key[data-product="punschkarte"] {
+    min-height: 0;
+  }
+
+  .key-addon, .deposit-grid .key-deposit {
+    min-height: 50px;
+    height: 100%;
+  }
+}
+
+@media (min-width: 720px) and (min-height: 541px) {
+  .content {
+    grid-template-rows: minmax(150px, 2fr) minmax(90px, 1fr) auto;
+  }
+
+  .key-primary, .key[data-product="punschkarte"] {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 719px) and (min-height: 541px) and (max-height: 740px) {
+  .content {
+    grid-template-rows: minmax(230px, 3.6fr) minmax(72px, .8fr) minmax(50px, .8fr) auto;
+  }
+}
