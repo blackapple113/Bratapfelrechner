@@ -12,6 +12,14 @@ const products = [
     allowedAddons: ["amaretto", "calvados"]
   },
   {
+    id: "quittensaft",
+    name: "Quittensaft",
+    shortName: "Quittensaft",
+    priceCents: 400,
+    depositId: "pfd_becher",
+    allowedAddons: ["amaretto", "calvados"]
+  },
+  {
     id: "zapfel",
     name: "Zapfel",
     shortName: "Zapfel",
@@ -88,6 +96,7 @@ const state = {
   activeItemUid: null,
   depositReturns: new Map(depositTypes.map(item => [item.id, 0])),
   cashCents: 0,
+  cardCount: 0,
   history: [],
   tabs: [],
   nextSequence: 1
@@ -339,13 +348,17 @@ function calculateNetDepositCents() {
   return calculateAutomaticDepositCents() - calculateDepositReturnCents();
 }
 
+function eligibleCardItems(items) {
+  return items.filter(item => item.productId === "punsch" || item.productId === "quittensaft").length;
+}
+
 function calculateTotalCents() {
   const itemTotal = state.items.reduce(
     (sum, item) => sum + calculateItemCents(item),
     0
   );
 
-  return itemTotal + calculateNetDepositCents();
+  return itemTotal + calculateNetDepositCents() - state.cardCount * 400;
 }
 
 function hasCurrentOrder() {
@@ -362,6 +375,7 @@ function resetCurrentOrder() {
   }
 
   state.cashCents = 0;
+  state.cardCount = 0;
   state.nextSequence = 1;
   el.cashInput.value = formatCashInput(0);
   closeCashSheet();
@@ -382,6 +396,8 @@ function createHistorySnapshot() {
     depositReturns: Object.fromEntries(state.depositReturns),
     automaticDepositCents: calculateAutomaticDepositCents(),
     depositCents,
+    cardCount: state.cardCount,
+    cardValueCents: state.cardCount * 400,
     totalCents,
     cashCents: state.cashCents,
     changeCents: state.cashCents > 0 ? state.cashCents - totalCents : null
@@ -981,6 +997,17 @@ function renderHistory() {
       details.appendChild(line);
     }
 
+    if (order.cardCount) {
+      const line = document.createElement("div");
+      line.className = "history-line";
+      const label = document.createElement("span");
+      label.textContent = `${order.cardCount}× mit 10er-Karte`;
+      const value = document.createElement("strong");
+      value.textContent = `− ${formatMoney(order.cardValueCents ?? order.cardCount * 400)}`;
+      line.append(label, value);
+      details.append(line);
+    }
+
     for (const deposit of depositTypes) {
       const returnCount = Number(order.depositReturns?.[deposit.id] ?? 0);
 
@@ -1038,6 +1065,8 @@ function renderHistory() {
 }
 
 function render() {
+  state.cardCount = Math.min(state.cardCount, eligibleCardItems(state.items));
+  renderCardCounter("card", state.cardCount, eligibleCardItems(state.items));
   renderProductCounts();
   renderAddonState();
   renderDepositCounts();
@@ -1046,6 +1075,17 @@ function render() {
 }
 
 
+
+function renderCardCounter(prefix, count, maximum) {
+  document.getElementById(`${prefix}-payment`).hidden = maximum === 0;
+  document.getElementById(`${prefix}-count`).textContent = count;
+  document.getElementById(`${prefix}-hint`).textContent = `${count} von ${maximum} Getränken`;
+  document.getElementById(`${prefix}-minus`).disabled = count <= 0;
+  document.getElementById(`${prefix}-plus`).disabled = count >= maximum;
+}
+
+document.getElementById("card-minus").addEventListener("click", () => { state.cardCount--; render(); });
+document.getElementById("card-plus").addEventListener("click", () => { state.cardCount++; render(); });
 
 const tabsButton = document.getElementById("tabs-button");
 const bookButton = document.getElementById("book-button");
@@ -1057,6 +1097,7 @@ const tabBook = document.getElementById("tab-book");
 const tabSettle = document.getElementById("tab-settle");
 let selectedTabId = null;
 let savingTab = false;
+let tabCardCount = 0;
 let pickingTab = false;
 
 function roundCount(count) {
@@ -1080,7 +1121,7 @@ function requireTab(data, id) {
 function renderTabPayment() {
   const tab = selectedTab();
   if (!tab) return;
-  const total = tabTotal(tab);
+  const total = tabTotal(tab) - tabCardCount * 400;
   const input = tabCash.value.trim();
   const valid = !input || /^\d+(?:[,.]\d{1,2})?$/.test(input);
   const change = input ? parseMoneyToCents(input) - total : 0;
@@ -1094,6 +1135,7 @@ function renderTabPayment() {
 
 function showTab(id) {
   selectedTabId = id;
+  tabCardCount = 0;
   tabCash.value = "";
   tabNotice.textContent = "";
   renderTabs();
@@ -1148,10 +1190,19 @@ function renderTabDetail(tab) {
       item.textContent = line;
       list.append(item);
     }
+    if (order.cardCount) {
+      const item = document.createElement("li");
+      item.textContent = `${order.cardCount}× mit 10er-Karte`;
+      list.append(item);
+    }
     round.append(summary, list);
     rounds.append(round);
   });
-  document.getElementById("tab-total").textContent = formatMoney(tabTotal(tab));
+  const remaining = tab.orders.reduce((sum, order) =>
+    sum + eligibleCardItems(order.items || []) - (order.cardCount || 0), 0);
+  tabCardCount = Math.min(tabCardCount, remaining);
+  renderCardCounter("tab-card", tabCardCount, remaining);
+  document.getElementById("tab-total").textContent = formatMoney(tabTotal(tab) - tabCardCount * 400);
   tabBook.hidden = !hasCurrentOrder();
   tabBook.textContent = `Aktuellen Bon buchen · ${formatMoney(calculateTotalCents())}`;
   document.getElementById("tab-payment").hidden = !tab.orders.length;
@@ -1224,7 +1275,7 @@ function settleTab(event) {
   event.preventDefault();
   const tab = selectedTab();
   if (!tab || tabSettle.disabled) return;
-  const total = tabTotal(tab);
+  const total = tabTotal(tab) - tabCardCount * 400;
   const cash = tabCash.value.trim() ? parseMoneyToCents(tabCash.value) : Math.max(0, total);
   changeTab(data => {
     const current = requireTab(data, tab.id);
@@ -1239,6 +1290,8 @@ function settleTab(event) {
       roundCount: orders.length, items: orders.flatMap(order => order.items), depositReturns,
       automaticDepositCents: orders.reduce((sum, order) => sum + order.automaticDepositCents, 0),
       depositCents: orders.reduce((sum, order) => sum + order.depositCents, 0),
+      cardCount: orders.reduce((sum, order) => sum + (order.cardCount || 0), 0) + tabCardCount,
+      cardValueCents: orders.reduce((sum, order) => sum + (order.cardValueCents || 0), 0) + tabCardCount * 400,
       totalCents: total, cashCents: cash, changeCents: cash - total
     });
     data.tabs = data.tabs.filter(entry => entry.id !== tab.id);
@@ -1279,6 +1332,14 @@ document.getElementById("tab-create").addEventListener("submit", event => {
   } else {
     changeTab(data => createTab(data, id, name), () => { tabName.value = ""; showTab(id); });
   }
+});
+document.getElementById("tab-card-minus").addEventListener("click", () => {
+  tabCardCount--;
+  renderTabDetail(selectedTab());
+});
+document.getElementById("tab-card-plus").addEventListener("click", () => {
+  tabCardCount++;
+  renderTabDetail(selectedTab());
 });
 tabBook.addEventListener("click", () => bookOrder(selectedTabId));
 tabCash.addEventListener("input", renderTabPayment);

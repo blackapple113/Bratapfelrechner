@@ -281,3 +281,69 @@ button:active:enabled { filter: brightness(.91); }
 .tab-round ul { @apply mt-1 text-sm; }
 #tabs-title { overflow-wrap: anywhere; }
 #sale-status:not(:empty) { @apply py-1 text-sm text-market-gold; overflow-wrap: anywhere; }
+
+.card-payment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+.card-payment > span { flex: 1; font-weight: 700; }
+.card-payment small { display: block; color: var(--muted); font-size: .73rem; font-weight: 400; }
+.card-payment button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9px;
+  background: #2d4564;
+  font-size: 1.3rem;
+}
+.card-payment button:disabled { opacity: .4; }
+.card-payment strong { min-width: 24px; text-align: center; color: #ffda8b; }
+.key[data-product="quittensaft"] { background-image: linear-gradient(135deg, #714b29, #253b55); }
+.key[data-product="punschkarte"] { grid-column: auto; min-width: 0; }
+@media (max-height: 740px) {
+  .key-primary { min-height: 48px; }
+  :root { --secondary-height: 48px; }
+  .content { gap: 5px; padding-block: 5px; }
+  .section-heading { margin-bottom: 2px; }
+  .display-head .icon-button { height: 36px; }
+  .display-total { font-size: 2rem; }
+  .display-meta { margin: 3px 0; }
+  .receipt { height: 44px; }
+}
+@media (max-height: 740px) and (max-width: 380px) {
+  :root { --secondary-height: 58px; }
+}
+@media (max-width: 719px) and (max-height: 740px) {
+  .main-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .key-primary { min-height: 51px; padding: 5px; }
+  .key-primary .key-name { font-size: .79rem; }
+  .key-primary .key-price { font-size: .73rem; }
+  .key[data-product="punschkarte"] { min-height: 51px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 5px; }
+  .addon-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .key-addon { padding: 4px; min-height: 50px; }
+  .key-addon .key-name { font-size: .7rem; }
+  .key-addon .key-price { font-size: .67rem; }
+  .key-deposit { min-height: 44px; }
+  .section-title { font-size: .83rem; }
+  .section-hint { font-size: .68rem; }
+  .cash-toggle { min-height: 40px; }
+}
+@media (max-width: 719px) {
+  .main-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .key-primary { min-height: 58px; padding: 5px; }
+  .key-primary .key-name { font-size: .82rem; }
+  .key[data-product="punschkarte"] { min-height: 58px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 5px; }
+}
+@media (max-width: 719px) and (max-height: 740px) {
+  .sale-section .section-heading, .deposit-section .section-heading { display: none; }
+  .key-primary, .key[data-product="punschkarte"] { min-height: 46px; }
+  .deposit-grid .key-deposit { min-height: 44px; padding: 4px; }
+  .deposit-grid .key-name { font-size: .78rem; }
+  .display-head .icon-button { height: 32px; width: 36px; }
+  .display-meta { margin: 2px 0; }
+  .receipt { height: 36px; }
+  .receipt-main, .receipt-remove, .receipt-row .reset-button { min-height: 36px; }
+  .card-payment { padding: 0; }
+  .card-payment button { min-height: 40px; }
+}

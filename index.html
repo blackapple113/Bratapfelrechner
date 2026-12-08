@@ -50,6 +50,12 @@
         </div>
       </div>
 
+      <div id="card-payment" class="card-payment" hidden>
+        <span>10er-Karte <small id="card-hint"></small></span>
+        <button id="card-minus" type="button" aria-label="Ein Getränk weniger mit Karte bezahlen">−</button>
+        <strong id="card-count" aria-live="polite">0</strong>
+        <button id="card-plus" type="button" aria-label="Ein Getränk mehr mit Karte bezahlen">+</button>
+      </div>
       <p id="sale-status" role="status"></p>
       <div class="receipt-row">
         <div id="receipt" class="receipt" aria-label="Aktueller Bon"></div>
@@ -187,6 +193,12 @@
     <section id="tab-detail" hidden>
       <button type="button" id="tabs-back" class="tab-back">‹ Alle Deckel</button>
       <div id="tab-rounds"></div>
+      <div id="tab-card-payment" class="card-payment" hidden>
+        <span>10er-Karte <small id="tab-card-hint"></small></span>
+        <button id="tab-card-minus" type="button" aria-label="Ein Getränk weniger mit Karte bezahlen">−</button>
+        <strong id="tab-card-count" aria-live="polite">0</strong>
+        <button id="tab-card-plus" type="button" aria-label="Ein Getränk mehr mit Karte bezahlen">+</button>
+      </div>
       <div class="tab-balance"><span>Gesamt inkl. Pfand</span><strong id="tab-total"></strong></div>
       <button id="tab-book" type="button" class="tab-action w-full" hidden></button>
       <form id="tab-payment" class="mt-3">
