@@ -135,7 +135,8 @@ button:active:enabled { filter: brightness(.91); }
 .key-price { font-size: .84rem; margin-top: 2px; }
 .key-primary .key-price { color: #ffda8b; }
 .key[data-product="punschkarte"] {
-  grid-column: 1 / -1;
+  grid-column: auto;
+  min-width: 0;
   min-height: 44px;
   flex-direction: row;
   align-items: center;
@@ -224,11 +225,7 @@ button:active:enabled { filter: brightness(.91); }
   .content { grid-template-columns: 1.15fr 1fr; gap: 14px 20px; padding: 16px 20px; }
   .sale-section { grid-row: 1 / span 3; }
   .key-primary { min-height: clamp(100px, 18vh, 160px); }
-  .key[data-product="punschkarte"] { min-height: 52px; }
   .display, .bottom-actions { padding-inline: 20px; }
-}
-@media (max-width: 380px) {
-  :root { --secondary-height: 68px; }
 }
 @media (max-width: 360px) {
   .bottom-actions { gap: 5px; padding-inline: 8px; }
@@ -299,7 +296,6 @@ button:active:enabled { filter: brightness(.91); }
 .card-payment button:disabled { opacity: .4; }
 .card-payment strong { min-width: 24px; text-align: center; color: #ffda8b; }
 [data-product="quittensaft"] { --photo: url("../img/quittensaft.jpg"); }
-.key[data-product="punschkarte"] { grid-column: auto; min-width: 0; }
 @media (max-height: 820px) {
   .key-primary { min-height: 48px; }
   :root { --secondary-height: 48px; }
@@ -310,12 +306,7 @@ button:active:enabled { filter: brightness(.91); }
   .display-meta { margin: 3px 0; }
   .receipt { height: 44px; }
 }
-@media (max-height: 820px) and (max-width: 380px) {
-  :root { --secondary-height: 58px; }
-}
 @media (max-width: 719px) and (max-height: 820px) {
-  .main-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-  .key-primary { min-height: 51px; padding: 5px; }
   .key-primary .key-name { font-size: .79rem; }
   .key-primary .key-price { font-size: .73rem; }
   .key[data-product="punschkarte"] { min-height: 51px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 5px; }
@@ -330,13 +321,11 @@ button:active:enabled { filter: brightness(.91); }
 }
 @media (max-width: 719px) {
   .main-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-  .key-primary { min-height: 58px; padding: 5px; }
   .key-primary .key-name { font-size: .82rem; }
   .key[data-product="punschkarte"] { min-height: 58px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 5px; }
 }
 @media (max-width: 719px) and (max-height: 820px) {
   .sale-section .section-heading, .deposit-section .section-heading { display: none; }
-  .key-primary, .key[data-product="punschkarte"] { min-height: 46px; }
   .deposit-grid .key-deposit { min-height: 44px; padding: 4px; }
   .deposit-grid .key-name { font-size: .78rem; }
   .display-head .icon-button { height: 32px; width: 36px; }

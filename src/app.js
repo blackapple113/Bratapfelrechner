@@ -162,12 +162,14 @@ function generateUid() {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+const euroFormatter = new Intl.NumberFormat("de-DE", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 2
+});
+
 function formatMoney(cents) {
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-    minimumFractionDigits: 2
-  }).format(cents / 100);
+  return euroFormatter.format(cents / 100);
 }
 
 function formatCashInput(cents) {
@@ -766,8 +768,6 @@ function groupItemsByCombination(items, { newestFirst = false } = {}) {
       b.newestSequence - a.newestSequence ||
       b.firstIndex - a.firstIndex
     );
-  } else {
-    groups.sort((a, b) => a.firstIndex - b.firstIndex);
   }
 
   return groups;
@@ -884,7 +884,6 @@ function renderReceipt() {
   }
 
   el.receipt.replaceChildren(fragment);
-  el.receipt.classList.toggle("visible", hasCurrentOrder());
 }
 
 function scrollReceiptToStart() {
@@ -921,7 +920,7 @@ function renderCashKeys(coinsGrid, notesGrid, addValue) {
   for (const entry of cashValues) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `cash-key ${entry.type}`;
+    button.className = "cash-key";
     button.textContent = `${entry.label} €`;
     button.addEventListener("click", () => addValue(entry.valueCents));
 
