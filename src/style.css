@@ -54,7 +54,6 @@ button:active:enabled { filter: brightness(.91); }
   gap: var(--gap);
 }
 .app-title { color: #ffda8b; font-family: Georgia, serif; font-size: 1.33rem; font-weight: 500; margin-right: auto; }
-#item-count { font-size: .79rem; }
 .display-head { gap: 2px; }
 .icon-button {
   display: grid;
@@ -301,7 +300,7 @@ button:active:enabled { filter: brightness(.91); }
 .card-payment strong { min-width: 24px; text-align: center; color: #ffda8b; }
 [data-product="quittensaft"] { --photo: url("../img/quittensaft.jpg"); }
 .key[data-product="punschkarte"] { grid-column: auto; min-width: 0; }
-@media (max-height: 740px) {
+@media (max-height: 820px) {
   .key-primary { min-height: 48px; }
   :root { --secondary-height: 48px; }
   .content { gap: 5px; padding-block: 5px; }
@@ -311,10 +310,10 @@ button:active:enabled { filter: brightness(.91); }
   .display-meta { margin: 3px 0; }
   .receipt { height: 44px; }
 }
-@media (max-height: 740px) and (max-width: 380px) {
+@media (max-height: 820px) and (max-width: 380px) {
   :root { --secondary-height: 58px; }
 }
-@media (max-width: 719px) and (max-height: 740px) {
+@media (max-width: 719px) and (max-height: 820px) {
   .main-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .key-primary { min-height: 51px; padding: 5px; }
   .key-primary .key-name { font-size: .79rem; }
@@ -335,7 +334,7 @@ button:active:enabled { filter: brightness(.91); }
   .key-primary .key-name { font-size: .82rem; }
   .key[data-product="punschkarte"] { min-height: 58px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 5px; }
 }
-@media (max-width: 719px) and (max-height: 740px) {
+@media (max-width: 719px) and (max-height: 820px) {
   .sale-section .section-heading, .deposit-section .section-heading { display: none; }
   .key-primary, .key[data-product="punschkarte"] { min-height: 46px; }
   .deposit-grid .key-deposit { min-height: 44px; padding: 4px; }
@@ -460,8 +459,61 @@ button:active:enabled { filter: brightness(.91); }
   }
 }
 
-@media (max-width: 719px) and (min-height: 541px) and (max-height: 740px) {
+@media (max-width: 719px) and (min-height: 541px) and (max-height: 820px) {
   .content {
     grid-template-rows: minmax(230px, 3.6fr) minmax(72px, .8fr) minmax(50px, .8fr) auto;
   }
+}
+
+.tab-deposit-return {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--ground);
+}
+.tab-deposit-head, .tab-deposit-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab-deposit-head { justify-content: space-between; }
+.tab-deposit-head h3 { margin: 0; font-size: .95rem; }
+.tab-deposit-hint { color: var(--muted); font-size: .75rem; margin: 2px 0 6px; }
+.tab-deposit-row > span { flex: 1; font-size: .85rem; }
+.tab-deposit-row button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9px;
+  background: #2d4564;
+  font-size: 1.25rem;
+}
+.tab-deposit-row button:disabled, #tab-deposit-all:disabled { opacity: .4; }
+.tab-deposit-row output { min-width: 48px; text-align: center; font-weight: 700; }
+
+.tab-book-preview {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #54637a;
+  border-radius: 9px;
+  background: #203650;
+}
+.tab-book-preview strong { color: #ffda8b; }
+.tab-book-preview span { color: #d6e8ff; font-size: .86rem; }
+#tab-detail-preview + #tab-book { margin-top: 8px; }
+
+.history-rounds { border-top: 1px solid var(--line); }
+.history-rounds > summary { padding: 10px 0; font-weight: 700; }
+.history-rounds .history-line { font-size: .88rem; }
+
+.display-head .tabs-button {
+  flex: none;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+.display-head .icon-button { flex: none; }
+@media (max-width: 360px) {
+  .app-title { font-size: 1.1rem; }
 }

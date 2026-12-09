@@ -6,13 +6,13 @@ Ein Tipp auf ein Produkt legt eine Portion auf den Bon. Zusätze gelten für die
 
 Quittensaft kostet 4 € und wird wie Bratapfelpunsch mit Becherpfand sowie optional Amaretto oder Calvados verkauft. Sobald Punsch oder Quittensaft auf dem Bon steht, wählt man bei **10er-Karte** mit Minus und Plus, wie viele Getränke darüber bezahlt werden. Ein Kartenfeld deckt den Getränkepreis von 4 €. Pfand und Zusätze werden separat berechnet. Der Kartenkauf kostet 35 €. Die Karte und ihr Restbestand werden am Stand kontrolliert.
 
-Bei einem Deckel kann die Karte bereits beim Buchen einer Runde oder erst bei der gemeinsamen Abrechnung eingesetzt werden. Der Verlauf zeigt die eingelösten Kartenfelder.
+Bei einem Deckel kann die Karte bereits beim Buchen einer Runde oder erst bei der gemeinsamen Abrechnung eingesetzt werden. Der Verlauf zeigt die eingelösten Kartenfelder. Bereits vor dieser Änderung gebuchte Runden behalten ihren Betrag einschließlich Pfand. Dieses Pfand lässt sich bei der Abrechnung als Rückgabe abziehen.
 
 ## Deckel
 
-1. Eine Bestellung wie gewohnt zusammenstellen. Unten **Auf Deckel** wählen und den Gruppennamen antippen. Damit ist die Runde gebucht. Auch Pfandrückgaben lassen sich so erfassen.
+1. Eine Bestellung wie gewohnt zusammenstellen. Unten **Auf Deckel** wählen. Die Vorschau zeigt den Betrag für den Deckel und das separat zu berechnende Pfand. Den Gruppennamen antippen, um die Runde ohne Pfand zu buchen. Pfandrückgaben werden separat abgerechnet.
 2. Für die erste Runde einer neuen Gruppe den Namen eingeben und **Anlegen & buchen** wählen. Die Bestätigung zeigt den Betrag der Runde und den neuen Deckelstand.
-3. Zum Kassieren unter **Deckel** den Gruppennamen antippen. Jede Runde lässt sich aufklappen. Bei Bedarf den gegebenen Barbetrag eintragen und **Deckel abrechnen** wählen. Die Gruppe erscheint mit ihrer Gesamtrechnung im Verlauf.
+3. Zum Kassieren unter **Deckel** den Gruppennamen antippen. Jede Runde zeigt das separat erfasste Pfand und lässt sich aufklappen. Auch nach der Abrechnung bleibt es pro Runde im Verlauf sichtbar. Bei Bedarf den gegebenen Barbetrag eintragen und **Deckel abrechnen** wählen. Die Gruppe erscheint mit ihrer Gesamtrechnung im Verlauf.
 
 Offene Deckel und die letzten 50 abgerechneten Bestellungen bleiben im Browser auf diesem Gerät gespeichert. Für eine Schicht dieselbe Website bzw. dieselbe lokale Datei im selben Browser verwenden. Ein gewöhnlicher Bon wird beim Buchen oder Abschließen gespeichert.
 

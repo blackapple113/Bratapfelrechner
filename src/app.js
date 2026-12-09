@@ -125,7 +125,6 @@ const el = {
   depositTotal: document.getElementById("deposit-total"),
   cashDisplay: document.getElementById("cash-display"),
   returnValue: document.getElementById("return"),
-  itemCount: document.getElementById("item-count"),
 
   cashSummary: document.getElementById("cash-summary"),
   cashToggle: document.getElementById("cash-toggle"),
@@ -681,7 +680,7 @@ function groupItemsByCombination(items, { newestFirst = false } = {}) {
     const addonIds = Array.isArray(item.addonIds)
       ? [...new Set(item.addonIds)].sort()
       : [];
-    const key = JSON.stringify([item.productId, addonIds]);
+    const key = JSON.stringify([item.productId, addonIds, Boolean(item.depositExcluded)]);
     const sequence = Number.isFinite(item.updatedSequence)
       ? item.updatedSequence
       : index + 1;
@@ -690,6 +689,7 @@ function groupItemsByCombination(items, { newestFirst = false } = {}) {
       grouped.set(key, {
         productId: item.productId,
         addonIds,
+        depositExcluded: Boolean(item.depositExcluded),
         uids: [],
         newestUid: item.uid ?? null,
         newestSequence: sequence,
@@ -858,9 +858,6 @@ function renderSummary() {
     el.returnValue.textContent = formatMoney(change);
     el.returnValue.classList.toggle("negative", change < 0);
   }
-  el.itemCount.textContent =
-    state.items.length === 1 ? "1 Artikel" : `${state.items.length} Artikel`;
-
   bookButton.disabled = !hasCurrentOrder();
   el.completeButton.disabled = bookButton.disabled;
   el.resetButton.disabled = !hasCurrentOrder() && state.cashCents === 0;
@@ -992,7 +989,7 @@ function renderHistory() {
         (sum, id) => sum + (addonById.get(id)?.priceCents ?? 0),
         0
       );
-      const depositPrice = product?.depositId
+      const depositPrice = product?.depositId && !item.depositExcluded
         ? (depositById.get(product.depositId)?.priceCents ?? 0)
         : 0;
       const unitPrice = basePrice + addonPrice + depositPrice;
@@ -1001,6 +998,31 @@ function renderHistory() {
 
       line.append(lineText, linePrice);
       details.appendChild(line);
+    }
+
+    if (Array.isArray(order.rounds) && order.rounds.length) {
+      const rounds = document.createElement("details");
+      rounds.className = "history-rounds";
+      const heading = document.createElement("summary");
+      heading.textContent = "Runden und separates Pfand";
+      rounds.append(heading);
+      order.rounds.forEach((round, index) => {
+        const line = document.createElement("div");
+        line.className = "history-line";
+        const label = document.createElement("span");
+        const date = new Date(round.createdAt);
+        const time = Number.isNaN(date.getTime()) ? "" : ` · ${new Intl.DateTimeFormat("de-DE", {
+          hour: "2-digit", minute: "2-digit"
+        }).format(date)}`;
+        label.textContent = `Runde ${index + 1}${time}`;
+        const amount = document.createElement("span");
+        amount.textContent = typeof round.separateDepositCents === "number"
+          ? `Pfand separat ${formatMoney(round.separateDepositCents)}`
+          : "Pfand in der Runde abgerechnet";
+        line.append(label, amount);
+        rounds.append(line);
+      });
+      details.append(rounds);
     }
 
     if (order.cardCount) {
@@ -1104,6 +1126,7 @@ const tabSettle = document.getElementById("tab-settle");
 let selectedTabId = null;
 let savingTab = false;
 let tabCardCount = 0;
+const tabDepositReturns = new Map(depositTypes.map(deposit => [deposit.id, 0]));
 let pickingTab = false;
 
 function roundCount(count) {
@@ -1112,6 +1135,23 @@ function roundCount(count) {
 
 function tabTotal(tab) {
   return tab.orders.reduce((sum, order) => sum + order.totalCents, 0);
+}
+
+function outstandingTabDeposits(tab, depositId) {
+  const given = tab.orders.reduce((sum, order) => sum + (order.items || []).filter(item =>
+    !item.depositExcluded && productById.get(item.productId)?.depositId === depositId).length, 0);
+  const returned = tab.orders.reduce((sum, order) =>
+    sum + Number(order.depositReturns?.[depositId] ?? 0), 0);
+  return Math.max(0, given - returned);
+}
+
+function additionalTabDepositCents() {
+  return depositTypes.reduce((sum, deposit) =>
+    sum + deposit.priceCents * (tabDepositReturns.get(deposit.id) ?? 0), 0);
+}
+
+function payableTabTotal(tab) {
+  return tabTotal(tab) - tabCardCount * 400 - additionalTabDepositCents();
 }
 
 function selectedTab() {
@@ -1127,7 +1167,7 @@ function requireTab(data, id) {
 function renderTabPayment() {
   const tab = selectedTab();
   if (!tab) return;
-  const total = tabTotal(tab) - tabCardCount * 400;
+  const total = payableTabTotal(tab);
   const input = tabCash.value.trim();
   const valid = !input || /^\d+(?:[,.]\d{1,2})?$/.test(input);
   const change = input ? parseMoneyToCents(input) - total : 0;
@@ -1142,6 +1182,7 @@ function renderTabPayment() {
 function showTab(id) {
   selectedTabId = id;
   tabCardCount = 0;
+  for (const deposit of depositTypes) tabDepositReturns.set(deposit.id, 0);
   tabCash.value = "";
   tabNotice.textContent = "";
   renderTabs();
@@ -1173,6 +1214,29 @@ function renderTabList() {
   }
 }
 
+function renderTabDeposits(tab) {
+  const section = document.getElementById("tab-deposit-return");
+  const controls = document.getElementById("tab-deposit-controls");
+  const available = depositTypes.map(deposit => ({
+    ...deposit,
+    outstanding: outstandingTabDeposits(tab, deposit.id)
+  }));
+  section.hidden = !available.some(deposit => deposit.outstanding);
+  const allButton = document.getElementById("tab-deposit-all");
+  allButton.disabled = available.every(deposit =>
+    (tabDepositReturns.get(deposit.id) ?? 0) >= deposit.outstanding);
+
+  for (const deposit of available) {
+    const row = controls.querySelector(`[data-deposit-id="${deposit.id}"]`);
+    row.hidden = deposit.outstanding === 0;
+    const count = Math.min(tabDepositReturns.get(deposit.id) ?? 0, deposit.outstanding);
+    tabDepositReturns.set(deposit.id, count);
+    row.querySelector("output").textContent = `${count} / ${deposit.outstanding}`;
+    row.querySelector(".deposit-minus").disabled = count === 0;
+    row.querySelector(".deposit-plus").disabled = count === deposit.outstanding;
+  }
+}
+
 function renderTabDetail(tab) {
   const rounds = document.getElementById("tab-rounds");
   rounds.replaceChildren();
@@ -1182,6 +1246,11 @@ function renderTabDetail(tab) {
     const summary = document.createElement("summary");
     const time = new Date(order.createdAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
     summary.textContent = `Runde ${index + 1} · ${time} · ${formatMoney(order.totalCents)}`;
+    if (typeof order.separateDepositCents === "number") {
+      summary.textContent += ` · Pfand separat ${formatMoney(order.separateDepositCents)}`;
+    } else if (order.depositCents) {
+      summary.textContent += " · enthält Pfand";
+    }
     const list = document.createElement("ul");
     const lines = groupItemsByCombination(order.items).map(group => {
       const extras = group.addonIds.map(id => addonById.get(id)?.name ?? id);
@@ -1208,9 +1277,11 @@ function renderTabDetail(tab) {
     sum + eligibleCardItems(order.items || []) - (order.cardCount || 0), 0);
   tabCardCount = Math.min(tabCardCount, remaining);
   renderCardCounter("tab-card", tabCardCount, remaining);
-  document.getElementById("tab-total").textContent = formatMoney(tabTotal(tab) - tabCardCount * 400);
+  renderTabDeposits(tab);
+  document.getElementById("tab-total").textContent = formatMoney(payableTabTotal(tab));
   tabBook.hidden = !hasCurrentOrder();
-  tabBook.textContent = `Aktuellen Bon buchen · ${formatMoney(calculateTotalCents())}`;
+  renderBookingPreview(document.getElementById("tab-detail-preview"), hasCurrentOrder());
+  tabBook.textContent = `Auf Deckel · ${formatMoney(calculateTotalCents() - calculateNetDepositCents())}`;
   document.getElementById("tab-payment").hidden = !tab.orders.length;
   document.getElementById("tab-discard").hidden = Boolean(tab.orders.length);
   renderTabPayment();
@@ -1222,11 +1293,11 @@ function renderTabs() {
   document.getElementById("tabs-title").textContent = pickingTab ? "Auf welchen Deckel?" : tab?.name ?? "Offene Deckel";
   pickerHint.hidden = !pickingTab;
   if (pickingTab) {
-    const total = formatMoney(calculateTotalCents());
     pickerHint.textContent = state.tabs.length
-      ? `Gruppe antippen, um den Bon über ${total} zu buchen.`
-      : `Neue Gruppe für den Bon über ${total} anlegen.`;
+      ? "Gruppe zum Buchen antippen."
+      : "Neue Gruppe für den Bon anlegen.";
   }
+  renderBookingPreview(document.getElementById("tab-book-preview"), pickingTab);
   document.getElementById("tab-create-action").textContent = pickingTab ? "Anlegen & buchen" : "Öffnen";
   document.getElementById("tab-overview").hidden = Boolean(tab);
   document.getElementById("tab-detail").hidden = !tab;
@@ -1251,9 +1322,34 @@ async function changeTab(change, afterSave) {
   }
 }
 
+function renderBookingPreview(container, visible) {
+  container.hidden = !visible;
+  if (!visible) return;
+  container.replaceChildren();
+  const amount = document.createElement("strong");
+  amount.textContent = `Auf den Deckel ${formatMoney(calculateTotalCents() - calculateNetDepositCents())}`;
+  const deposit = document.createElement("span");
+  deposit.textContent = `Pfand separat ${formatMoney(calculateAutomaticDepositCents())}`;
+  container.append(amount, deposit);
+  if (calculateDepositReturnCents() > 0) {
+    const hint = document.createElement("span");
+    hint.textContent = "Pfandrückgaben bitte separat abrechnen und vom Bon entfernen.";
+    container.append(hint);
+  }
+}
+
 function bookOrder(id, newGroupName) {
   if (!hasCurrentOrder()) return;
+  if (calculateDepositReturnCents() > 0) {
+    tabNotice.textContent = "Bitte Pfandrückgaben separat abrechnen und vom Bon entfernen.";
+    return;
+  }
   const order = createHistorySnapshot();
+  order.separateDepositCents = order.automaticDepositCents;
+  order.totalCents -= order.automaticDepositCents;
+  order.automaticDepositCents = 0;
+  order.depositCents = 0;
+  order.items = order.items.map(item => ({ ...item, depositExcluded: true }));
   order.cashCents = 0;
   order.changeCents = null;
   changeTab(data => {
@@ -1281,7 +1377,7 @@ function settleTab(event) {
   event.preventDefault();
   const tab = selectedTab();
   if (!tab || tabSettle.disabled) return;
-  const total = tabTotal(tab) - tabCardCount * 400;
+  const total = payableTabTotal(tab);
   const cash = tabCash.value.trim() ? parseMoneyToCents(tabCash.value) : Math.max(0, total);
   changeTab(data => {
     const current = requireTab(data, tab.id);
@@ -1290,12 +1386,19 @@ function settleTab(event) {
     }
     const orders = current.orders;
     const depositReturns = Object.fromEntries(depositTypes.map(({id}) =>
-      [id, orders.reduce((sum, order) => sum + order.depositReturns[id], 0)]));
+      [id, orders.reduce((sum, order) => sum + Number(order.depositReturns?.[id] ?? 0), 0)
+        + (tabDepositReturns.get(id) ?? 0)]));
     recordSale(data, {
       id: generateUid(), createdAt: new Date().toISOString(), tabName: current.name,
-      roundCount: orders.length, items: orders.flatMap(order => order.items), depositReturns,
+      roundCount: orders.length,
+      rounds: orders.map(order => ({
+        createdAt: order.createdAt,
+        totalCents: order.totalCents,
+        separateDepositCents: order.separateDepositCents
+      })),
+      items: orders.flatMap(order => order.items), depositReturns,
       automaticDepositCents: orders.reduce((sum, order) => sum + order.automaticDepositCents, 0),
-      depositCents: orders.reduce((sum, order) => sum + order.depositCents, 0),
+      depositCents: orders.reduce((sum, order) => sum + order.depositCents, 0) - additionalTabDepositCents(),
       cardCount: orders.reduce((sum, order) => sum + (order.cardCount || 0), 0) + tabCardCount,
       cardValueCents: orders.reduce((sum, order) => sum + (order.cardValueCents || 0), 0) + tabCardCount * 400,
       totalCents: total, cashCents: cash, changeCents: cash - total
@@ -1339,6 +1442,46 @@ document.getElementById("tab-create").addEventListener("submit", event => {
     changeTab(data => createTab(data, id, name), () => { tabName.value = ""; showTab(id); });
   }
 });
+const tabDepositControls = document.getElementById("tab-deposit-controls");
+for (const deposit of depositTypes) {
+  const row = document.createElement("div");
+  row.className = "tab-deposit-row";
+  row.dataset.depositId = deposit.id;
+
+  const name = document.createElement("span");
+  name.textContent = `${deposit.name} · ${formatMoney(deposit.priceCents)}`;
+  const minus = document.createElement("button");
+  minus.type = "button";
+  minus.className = "deposit-minus";
+  minus.textContent = "−";
+  minus.setAttribute("aria-label", `Eine Rückgabe ${deposit.name} weniger`);
+  const count = document.createElement("output");
+  count.setAttribute("aria-label", `Ausgewählte Rückgaben ${deposit.name}`);
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.className = "deposit-plus";
+  plus.textContent = "+";
+  plus.setAttribute("aria-label", `Eine Rückgabe ${deposit.name} mehr`);
+
+  minus.addEventListener("click", () => {
+    tabDepositReturns.set(deposit.id, tabDepositReturns.get(deposit.id) - 1);
+    renderTabDetail(selectedTab());
+  });
+  plus.addEventListener("click", () => {
+    tabDepositReturns.set(deposit.id, tabDepositReturns.get(deposit.id) + 1);
+    renderTabDetail(selectedTab());
+  });
+  row.append(name, minus, count, plus);
+  tabDepositControls.append(row);
+}
+document.getElementById("tab-deposit-all").addEventListener("click", () => {
+  const tab = selectedTab();
+  for (const deposit of depositTypes) {
+    tabDepositReturns.set(deposit.id, outstandingTabDeposits(tab, deposit.id));
+  }
+  renderTabDetail(tab);
+});
+
 document.getElementById("tab-card-minus").addEventListener("click", () => {
   tabCardCount--;
   renderTabDetail(selectedTab());

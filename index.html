@@ -14,7 +14,7 @@
     <section class="display" aria-label="Aktuelle Bestellung">
       <div class="display-head">
         <h1 class="app-title">Bratapfelrechner</h1>
-        <span id="item-count">0 Artikel</span>
+        <button id="tabs-button" type="button" class="tabs-button" aria-haspopup="dialog">Deckel</button>
         <a class="icon-button" href="dist/Bratapfelrechner.html" download="Bratapfelrechner.html" aria-label="Offline-Datei herunterladen" title="Offline-Datei herunterladen">⤓</a>
 
 
@@ -28,10 +28,7 @@
       </div>
 
       <div class="total-row">
-        <div class="flex items-center gap-3">
-          <span class="display-total-label">Gesamt</span>
-          <button id="tabs-button" type="button" class="tabs-button" aria-haspopup="dialog">Deckel</button>
-        </div>
+        <span class="display-total-label">Gesamt</span>
         <span id="total" class="display-total">0,00 €</span>
       </div>
 
@@ -190,6 +187,7 @@
       <button id="tabs-close" class="sheet-close" type="button" aria-label="Deckelansicht schließen">×</button>
     </div>
     <div id="tab-overview">
+      <div id="tab-book-preview" class="tab-book-preview" hidden></div>
       <p id="tab-pick-hint" class="mt-2 text-sm" hidden></p>
       <div id="tab-list" class="mt-3 grid gap-2"></div>
       <form id="tab-create" class="mt-4">
@@ -209,7 +207,16 @@
         <strong id="tab-card-count" aria-live="polite">0</strong>
         <button id="tab-card-plus" type="button" aria-label="Ein Getränk mehr mit Karte bezahlen">+</button>
       </div>
-      <div class="tab-balance"><span>Gesamt inkl. Pfand</span><strong id="tab-total"></strong></div>
+      <section id="tab-deposit-return" class="tab-deposit-return" aria-labelledby="tab-deposit-title" hidden>
+        <div class="tab-deposit-head">
+          <h3 id="tab-deposit-title">Pfand aus früheren Runden</h3>
+          <button id="tab-deposit-all" class="tab-action" type="button">Alles zurück</button>
+        </div>
+        <p class="tab-deposit-hint">Bereits gebuchte Rückgaben sind berücksichtigt.</p>
+        <div id="tab-deposit-controls"></div>
+      </section>
+      <div class="tab-balance"><span>Gesamt</span><strong id="tab-total"></strong></div>
+      <div id="tab-detail-preview" class="tab-book-preview" hidden></div>
       <button id="tab-book" type="button" class="tab-action w-full" hidden></button>
       <form id="tab-payment" class="mt-3">
         <label class="field-label" for="tab-cash">Gegeben in bar (optional)</label>
