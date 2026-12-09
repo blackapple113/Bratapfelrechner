@@ -205,6 +205,7 @@ function parseMoneyToCents(value) {
 function applyRegister(data) {
   state.history = data.history;
   state.tabs = data.tabs;
+  if (!el.historyPage.hidden) renderHistory();
   tabsButton.textContent = data.tabs.length ? `Deckel (${data.tabs.length})` : "Deckel";
 }
 
@@ -454,6 +455,43 @@ function closeCashSheet() {
   el.cashBackdrop.setAttribute("aria-hidden", "true");
 }
 
+const tabletLayout = window.matchMedia("(min-width: 900px) and (min-height: 550px) and (orientation: landscape)");
+const historyPosition = document.getElementById("history-position");
+const HISTORY_POSITION_KEY = "bratapfelrechner-history-position";
+let historySide = "right";
+let lastHistorySide = "right";
+try {
+  const last = localStorage.getItem(HISTORY_POSITION_KEY + "-last");
+  if (last === "left" || last === "right") lastHistorySide = last;
+  const saved = localStorage.getItem(HISTORY_POSITION_KEY);
+  if (["left", "right", "hidden"].includes(saved)) historySide = saved;
+} catch {
+  // Die Ansicht kann auch ohne dauerhaft gespeicherte Einstellung genutzt werden.
+}
+
+function applyHistoryLayout() {
+  const sidebar = tabletLayout.matches && historySide !== "hidden";
+  document.body.classList.toggle("history-left", sidebar && historySide === "left");
+  document.body.classList.toggle("history-right", sidebar && historySide === "right");
+  historyPosition.value = historySide === "hidden" ? lastHistorySide : historySide;
+  el.posPage.hidden = false;
+  el.historyPage.hidden = !sidebar;
+  el.historyBack.setAttribute("aria-label", tabletLayout.matches ? "Verlauf ausblenden" : "Zurück");
+  el.historyButton.setAttribute("aria-label", sidebar ? "Verlauf ausblenden" : "Bestellprotokoll öffnen");
+}
+
+function setHistorySide(side) {
+  historySide = side;
+  if (side !== "hidden") lastHistorySide = side;
+  try {
+    localStorage.setItem(HISTORY_POSITION_KEY, side);
+    localStorage.setItem(HISTORY_POSITION_KEY + "-last", lastHistorySide);
+  } catch {
+    // Die aktuelle Einstellung bleibt bis zum Schließen der Seite erhalten.
+  }
+  applyHistoryLayout();
+}
+
 async function openHistory() {
   try {
     await refreshRegister();
@@ -463,16 +501,29 @@ async function openHistory() {
   }
   closeCashSheet();
   renderHistory();
-  el.posPage.hidden = true;
-  el.historyPage.hidden = false;
-  el.historyBack.focus();
+  if (tabletLayout.matches) {
+    setHistorySide(historySide === "hidden" ? lastHistorySide : "hidden");
+  } else {
+    el.posPage.hidden = true;
+    el.historyPage.hidden = false;
+    el.historyBack.focus();
+  }
 }
 
 function closeHistory() {
-  el.historyPage.hidden = true;
-  el.posPage.hidden = false;
+  if (tabletLayout.matches) {
+    setHistorySide("hidden");
+  } else {
+    el.historyPage.hidden = true;
+    el.posPage.hidden = false;
+  }
   el.historyButton.focus();
 }
+
+historyPosition.addEventListener("change", () => {
+  setHistorySide(historyPosition.value);
+});
+tabletLayout.addEventListener("change", applyHistoryLayout);
 
 async function clearHistory() {
   if (state.history.length === 0) {
@@ -1598,6 +1649,7 @@ document.addEventListener("focusin", event => {
 });
 updateVisibleViewport();
 
+applyHistoryLayout();
 refreshRegister().catch(error => { tabsButton.title = storageMessage(error); });
 renderStaticKeys();
 renderCashKeys(el.cashCoinsGrid, el.cashNotesGrid, addCash);

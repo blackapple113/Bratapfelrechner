@@ -16,6 +16,8 @@ Bei einem Deckel kann die Karte bereits beim Buchen einer Runde oder erst bei de
 
 Offene Deckel und die letzten 50 abgerechneten Bestellungen bleiben im Browser auf diesem Gerät gespeichert. Für eine Schicht dieselbe Website bzw. dieselbe lokale Datei im selben Browser verwenden. Ein gewöhnlicher Bon wird beim Buchen oder Abschließen gespeichert.
 
+Auf Tablets im Querformat erscheint der Verlauf neben der Kasse. In der Verlaufsspalte lässt sich **Links** oder **Rechts** auswählen. Über **Verlauf** unten in der Kasse lässt sich die Spalte aus- und wieder einblenden. Die Auswahl wird im Browser gespeichert.
+
 ## Offline verwenden
 
 Mit dem Download-Pfeil oben in der Kasse die **Bratapfelrechner.html** speichern und die Datei im Browser öffnen. Sie enthält Kassenlogik, Styles und Bilder und funktioniert ohne Internet. Der Download enthält die Anwendung. Offene Deckel und Verlauf gehören zum Speicher der jeweils geöffneten Kasse.
