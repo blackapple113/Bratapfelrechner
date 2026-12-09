@@ -87,6 +87,15 @@ const cashValues = [
   { label: "200", valueCents: 20000, type: "note" }
 ];
 
+const priceGroups = [
+  { title: "Produkte", entries: products },
+  { title: "Zusätze", entries: addons },
+  { title: "Pfand", entries: depositTypes }
+];
+const defaultPrices = Object.fromEntries(priceGroups.flatMap(group =>
+  group.entries.map(entry => [entry.id, entry.priceCents])));
+const priceEntries = priceGroups.flatMap(group => group.entries);
+
 const productById = new Map(products.map(item => [item.id, item]));
 const addonById = new Map(addons.map(item => [item.id, item]));
 const depositById = new Map(depositTypes.map(item => [item.id, item]));
@@ -205,6 +214,13 @@ function parseMoneyToCents(value) {
 }
 
 function applyRegister(data) {
+  const prices = data.prices || defaultPrices;
+  const pricesChanged = priceEntries.some(entry => entry.priceCents !== (prices[entry.id] ?? defaultPrices[entry.id]));
+  for (const entry of priceEntries) entry.priceCents = prices[entry.id] ?? defaultPrices[entry.id];
+  if (pricesChanged) {
+    renderStaticKeys();
+    render();
+  }
   state.history = data.history;
   state.tabs = data.tabs;
   if (!el.historyPage.hidden) renderHistory();
@@ -358,13 +374,19 @@ function eligibleCardItems(items) {
   return items.filter(item => item.productId === "punsch" || item.productId === "quittensaft").length;
 }
 
+function cardValue(items, count) {
+  return items.filter(item => item.productId === "punsch" || item.productId === "quittensaft")
+    .slice(0, count)
+    .reduce((sum, item) => sum + (item.basePriceCents ?? productById.get(item.productId)?.priceCents ?? 0), 0);
+}
+
 function calculateTotalCents() {
   const itemTotal = state.items.reduce(
     (sum, item) => sum + calculateItemCents(item),
     0
   );
 
-  return itemTotal + calculateNetDepositCents() - state.cardCount * 400;
+  return itemTotal + calculateNetDepositCents() - cardValue(state.items, state.cardCount);
 }
 
 function hasCurrentOrder() {
@@ -397,13 +419,18 @@ function createHistorySnapshot() {
     createdAt: new Date().toISOString(),
     items: state.items.map(item => ({
       productId: item.productId,
-      addonIds: [...new Set(item.addonIds)].sort()
+      addonIds: [...new Set(item.addonIds)].sort(),
+      basePriceCents: productById.get(item.productId)?.priceCents ?? 0,
+      unitPriceCents: calculateItemCents(item) + (depositById.get(productById.get(item.productId)?.depositId)?.priceCents ?? 0),
+      depositUnitPriceCents: depositById.get(productById.get(item.productId)?.depositId)?.priceCents ?? 0
     })),
+    depositReturnValueCents: Object.fromEntries(depositTypes.map(deposit =>
+      [deposit.id, deposit.priceCents * (state.depositReturns.get(deposit.id) ?? 0)])),
     depositReturns: Object.fromEntries(state.depositReturns),
     automaticDepositCents: calculateAutomaticDepositCents(),
     depositCents,
     cardCount: state.cardCount,
-    cardValueCents: state.cardCount * 400,
+    cardValueCents: cardValue(state.items, state.cardCount),
     totalCents,
     cashCents: state.cashCents,
     changeCents: state.cashCents > 0 ? state.cashCents - totalCents : null
@@ -733,7 +760,7 @@ function groupItemsByCombination(items, { newestFirst = false } = {}) {
     const addonIds = Array.isArray(item.addonIds)
       ? [...new Set(item.addonIds)].sort()
       : [];
-    const key = JSON.stringify([item.productId, addonIds, Boolean(item.depositExcluded)]);
+    const key = JSON.stringify([item.productId, addonIds, Boolean(item.depositExcluded), item.unitPriceCents]);
     const sequence = Number.isFinite(item.updatedSequence)
       ? item.updatedSequence
       : index + 1;
@@ -743,6 +770,7 @@ function groupItemsByCombination(items, { newestFirst = false } = {}) {
         productId: item.productId,
         addonIds,
         depositExcluded: Boolean(item.depositExcluded),
+        unitPriceCents: item.unitPriceCents,
         uids: [],
         newestUid: item.uid ?? null,
         newestSequence: sequence,
@@ -1042,7 +1070,7 @@ function renderHistory() {
       const depositPrice = product?.depositId && !item.depositExcluded
         ? (depositById.get(product.depositId)?.priceCents ?? 0)
         : 0;
-      const unitPrice = basePrice + addonPrice + depositPrice;
+      const unitPrice = item.unitPriceCents ?? basePrice + addonPrice + depositPrice;
 
       linePrice.textContent = formatMoney(unitPrice * item.count);
 
@@ -1102,7 +1130,7 @@ function renderHistory() {
 
       const linePrice = document.createElement("div");
       linePrice.className = "history-line-price";
-      linePrice.textContent = `− ${formatMoney(deposit.priceCents * returnCount)}`;
+      linePrice.textContent = `− ${formatMoney(order.depositReturnValueCents?.[deposit.id] ?? deposit.priceCents * returnCount)}`;
 
       line.append(lineName, linePrice);
       details.appendChild(line);
@@ -1157,13 +1185,117 @@ function render() {
 function renderCardCounter(prefix, count, maximum) {
   document.getElementById(`${prefix}-payment`).hidden = maximum === 0;
   document.getElementById(`${prefix}-count`).textContent = count;
-  document.getElementById(`${prefix}-hint`).textContent = `${count} von ${maximum} Getränken`;
+  document.getElementById(`${prefix}-hint`).textContent = `${count} von ${maximum} Getränken · älteste zuerst`;
   document.getElementById(`${prefix}-minus`).disabled = count <= 0;
   document.getElementById(`${prefix}-plus`).disabled = count >= maximum;
 }
 
 document.getElementById("card-minus").addEventListener("click", () => { state.cardCount--; render(); });
 document.getElementById("card-plus").addEventListener("click", () => { state.cardCount++; render(); });
+
+const priceDialog = document.getElementById("price-dialog");
+const priceForm = document.getElementById("price-form");
+const priceFields = document.getElementById("price-fields");
+const priceError = document.getElementById("price-error");
+const priceSave = document.getElementById("price-save");
+let editingPrices = null;
+
+for (const group of priceGroups) {
+  const section = document.createElement("section");
+  const heading = document.createElement("h3");
+  heading.textContent = group.title;
+  section.append(heading);
+  for (const entry of group.entries) {
+    const label = document.createElement("label");
+    label.className = "price-row";
+    const name = document.createElement("span");
+    name.textContent = entry.name;
+    const input = document.createElement("input");
+    input.name = entry.id;
+    input.type = "text";
+    input.inputMode = "decimal";
+    input.autocomplete = "off";
+    input.required = true;
+    input.addEventListener("focus", () => input.select());
+    const currency = document.createElement("span");
+    currency.textContent = "€";
+    label.append(name, input, currency);
+    section.append(label);
+  }
+  priceFields.append(section);
+}
+
+function preserveOrderPrices(order) {
+  for (const item of order.items || []) {
+    const product = productById.get(item.productId);
+    if (!product) continue;
+    const deposit = defaultPrices[product.depositId] ?? 0;
+    item.basePriceCents ??= defaultPrices[item.productId];
+    item.depositUnitPriceCents ??= deposit;
+    item.unitPriceCents ??= item.basePriceCents +
+      (item.addonIds || []).reduce((sum, id) => sum + (defaultPrices[id] ?? 0), 0) +
+      (item.depositExcluded ? 0 : deposit);
+  }
+  order.depositReturnValueCents ??= Object.fromEntries(depositTypes.map(deposit =>
+    [deposit.id, (order.depositReturns?.[deposit.id] ?? 0) * defaultPrices[deposit.id]]));
+}
+
+document.getElementById("settings-button").addEventListener("click", async () => {
+  try {
+    await refreshRegister();
+  } catch (error) {
+    window.alert(storageMessage(error));
+    return;
+  }
+  editingPrices = Object.fromEntries(priceEntries.map(entry => [entry.id, entry.priceCents]));
+  for (const entry of priceEntries) {
+    priceForm.elements.namedItem(entry.id).value = formatCashInput(entry.priceCents);
+  }
+  priceError.textContent = "";
+  priceDialog.showModal();
+  document.getElementById("price-close").focus();
+});
+document.getElementById("price-close").addEventListener("click", () => priceDialog.close());
+priceDialog.addEventListener("cancel", event => { if (priceSave.disabled) event.preventDefault(); });
+priceForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const prices = {};
+  for (const entry of priceEntries) {
+    const input = priceForm.elements.namedItem(entry.id);
+    const value = input.value.trim();
+    if (!/^\d+(?:[,.]\d{1,2})?$/.test(value)) {
+      priceError.textContent = `Bitte einen gültigen Preis für ${entry.name} eingeben.`;
+      input.focus();
+      return;
+    }
+    const cents = parseMoneyToCents(value);
+    if (!Number.isSafeInteger(cents)) {
+      priceError.textContent = `Der Preis für ${entry.name} ist zu groß.`;
+      input.focus();
+      return;
+    }
+    prices[entry.id] = cents;
+  }
+  priceSave.disabled = true;
+  try {
+    const updated = await register.update(data => {
+      for (const entry of priceEntries) {
+        if ((data.prices?.[entry.id] ?? defaultPrices[entry.id]) !== editingPrices[entry.id]) {
+          throw new RegisterConflict("Die Preise wurden in einem anderen Fenster geändert. Bitte Einstellungen erneut öffnen.");
+        }
+      }
+      for (const order of data.history) preserveOrderPrices(order);
+      for (const tab of data.tabs) for (const order of tab.orders) preserveOrderPrices(order);
+      data.prices = prices;
+    });
+    applyRegister(updated);
+    priceDialog.close();
+  } catch (error) {
+    priceError.textContent = storageMessage(error);
+  } finally {
+    priceSave.disabled = false;
+  }
+});
 
 const tabsButton = document.getElementById("tabs-button");
 const bookButton = document.getElementById("book-button");
@@ -1195,13 +1327,38 @@ function outstandingTabDeposits(tab, depositId) {
   return Math.max(0, given - returned);
 }
 
+function outstandingDepositPrices(tab, depositId) {
+  const prices = [];
+  let returned = 0;
+  for (const order of tab.orders) {
+    for (const item of order.items || []) {
+      if (!item.depositExcluded && productById.get(item.productId)?.depositId === depositId) {
+        prices.push(item.depositUnitPriceCents ?? defaultPrices[depositId]);
+      }
+    }
+    returned += Number(order.depositReturns?.[depositId] ?? 0);
+  }
+  return prices.slice(returned);
+}
+
 function additionalTabDepositCents() {
+  const tab = selectedTab();
+  if (!tab) return 0;
   return depositTypes.reduce((sum, deposit) =>
-    sum + deposit.priceCents * (tabDepositReturns.get(deposit.id) ?? 0), 0);
+    sum + outstandingDepositPrices(tab, deposit.id)
+      .slice(0, tabDepositReturns.get(deposit.id) ?? 0)
+      .reduce((subtotal, price) => subtotal + price, 0), 0);
+}
+
+function tabCardValue(tab, count) {
+  const eligible = tab.orders.flatMap(order =>
+    (order.items || []).filter(item => item.productId === "punsch" || item.productId === "quittensaft")
+      .slice(order.cardCount || 0));
+  return cardValue(eligible, count);
 }
 
 function payableTabTotal(tab) {
-  return tabTotal(tab) - tabCardCount * 400 - additionalTabDepositCents();
+  return tabTotal(tab) - tabCardValue(tab, tabCardCount) - additionalTabDepositCents();
 }
 
 function selectedTab() {
@@ -1279,6 +1436,11 @@ function renderTabDeposits(tab) {
   for (const deposit of available) {
     const row = controls.querySelector(`[data-deposit-id="${deposit.id}"]`);
     row.hidden = deposit.outstanding === 0;
+    const prices = outstandingDepositPrices(tab, deposit.id);
+    const samePrice = prices.every(price => price === prices[0]);
+    row.querySelector("span").textContent = samePrice
+      ? `${deposit.name} · ${formatMoney(prices[0] ?? 0)}`
+      : `${deposit.name} · unterschiedliche Pfandbeträge`;
     const count = Math.min(tabDepositReturns.get(deposit.id) ?? 0, deposit.outstanding);
     tabDepositReturns.set(deposit.id, count);
     row.querySelector("output").textContent = `${count} / ${deposit.outstanding}`;
@@ -1399,7 +1561,10 @@ function bookOrder(id, newGroupName) {
   order.totalCents -= order.automaticDepositCents;
   order.automaticDepositCents = 0;
   order.depositCents = 0;
-  order.items = order.items.map(item => ({ ...item, depositExcluded: true }));
+  order.items = order.items.map(item => ({
+    ...item, depositExcluded: true,
+    unitPriceCents: item.unitPriceCents - item.depositUnitPriceCents
+  }));
   order.cashCents = 0;
   order.changeCents = null;
   changeTab(data => {
@@ -1447,10 +1612,15 @@ function settleTab(event) {
         separateDepositCents: order.separateDepositCents
       })),
       items: orders.flatMap(order => order.items), depositReturns,
+      depositReturnValueCents: Object.fromEntries(depositTypes.map(deposit =>
+        [deposit.id, orders.reduce((sum, order) => sum + (order.depositReturnValueCents?.[deposit.id] ??
+          (order.depositReturns?.[deposit.id] ?? 0) * defaultPrices[deposit.id]), 0) +
+          outstandingDepositPrices(tab, deposit.id).slice(0, tabDepositReturns.get(deposit.id) ?? 0)
+            .reduce((sum, price) => sum + price, 0)])),
       automaticDepositCents: orders.reduce((sum, order) => sum + order.automaticDepositCents, 0),
       depositCents: orders.reduce((sum, order) => sum + order.depositCents, 0) - additionalTabDepositCents(),
       cardCount: orders.reduce((sum, order) => sum + (order.cardCount || 0), 0) + tabCardCount,
-      cardValueCents: orders.reduce((sum, order) => sum + (order.cardValueCents || 0), 0) + tabCardCount * 400,
+      cardValueCents: orders.reduce((sum, order) => sum + (order.cardValueCents || 0), 0) + tabCardValue(tab, tabCardCount),
       totalCents: total, cashCents: cash, changeCents: cash - total
     });
     data.tabs = data.tabs.filter(entry => entry.id !== tab.id);
@@ -1499,7 +1669,7 @@ for (const deposit of depositTypes) {
   row.dataset.depositId = deposit.id;
 
   const name = document.createElement("span");
-  name.textContent = `${deposit.name} · ${formatMoney(deposit.priceCents)}`;
+  name.textContent = deposit.name;
   const minus = document.createElement("button");
   minus.type = "button";
   minus.className = "deposit-minus";
@@ -1605,7 +1775,7 @@ document.addEventListener("fullscreenchange", updateFullscreenButton);
 document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
 
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || tabsDialog.open || historyConfirm.open) {
+  if (event.key !== "Escape" || tabsDialog.open || historyConfirm.open || priceDialog.open) {
     return;
   }
 
@@ -1625,7 +1795,7 @@ function updateVisibleViewport() {
 
   const input = document.activeElement;
   if (!(input instanceof HTMLInputElement)) return;
-  const container = input.closest("#tabs-dialog, .cash-sheet");
+  const container = input.closest("#tabs-dialog, .cash-sheet, #price-dialog");
   if (!container) return;
 
   requestAnimationFrame(() => {

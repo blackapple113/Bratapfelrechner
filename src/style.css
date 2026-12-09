@@ -301,7 +301,6 @@ button:active:enabled { filter: brightness(.91); }
   :root { --secondary-height: 48px; }
   .content { gap: 5px; padding-block: 5px; }
   .section-heading { margin-bottom: 2px; }
-  .display-head .icon-button { height: 36px; }
   .display-total { font-size: 2rem; }
   .display-meta { margin: 3px 0; }
   .receipt { height: 44px; }
@@ -328,7 +327,6 @@ button:active:enabled { filter: brightness(.91); }
   .sale-section .section-heading, .deposit-section .section-heading { display: none; }
   .deposit-grid .key-deposit { min-height: 44px; padding: 4px; }
   .deposit-grid .key-name { font-size: .78rem; }
-  .display-head .icon-button { height: 32px; width: 36px; }
   .display-meta { margin: 2px 0; }
   .receipt { height: 36px; }
   .receipt-main, .receipt-remove, .receipt-row .reset-button { min-height: 36px; }
@@ -552,4 +550,64 @@ button:active:enabled { filter: brightness(.91); }
     background: var(--ground);
   }
   .history-list { min-height: 0; }
+}
+
+.price-dialog {
+  position: fixed;
+  top: calc(var(--visible-top, 0px) + env(safe-area-inset-top, 0px) + 12px + (var(--visible-height, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px) / 2);
+  transform: translateY(-50%);
+  width: min(calc(100% - 24px), 480px);
+  max-height: max(0px, calc(var(--visible-height, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px));
+  margin: 0 auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-y: auto;
+}
+.price-dialog::backdrop { background: #030b16ce; }
+#price-fields h3 { margin: 16px 0 6px; color: #ffda8b; font-size: .9rem; }
+.price-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.price-row > span:first-child { flex: 1; }
+.price-row input {
+  width: 90px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ground);
+  text-align: right;
+}
+#price-error { color: #ffb3a5; }
+#price-save { margin-top: 12px; }
+@media (max-width: 380px) {
+  .app-title { font-size: 1rem; }
+}
+
+.display-head { gap: 4px; }
+.display-head .app-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.display-head .icon-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+}
+.settings-section-title { margin: 18px 0 0; font-size: 1.05rem; }
+.offline-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: #ffda8b;
+  text-align: center;
+  text-decoration: none;
 }

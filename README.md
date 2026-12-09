@@ -4,7 +4,7 @@ Mobile Kasse für den Weihnachtsmarktstand. [Kasse über raw.githack öffnen](ht
 
 Ein Tipp auf ein Produkt legt eine Portion auf den Bon. Zusätze gelten für die ausgewählte Portion. Das Minus auf dem Bon entfernt eine Portion. Die 10er-Karte für Bratapfelpunsch kostet 35 € und wird ohne Becherpfand verkauft.
 
-Quittensaft kostet 4 € und wird wie Bratapfelpunsch mit Becherpfand sowie optional Amaretto oder Calvados verkauft. Sobald Punsch oder Quittensaft auf dem Bon steht, wählt man bei **10er-Karte** mit Minus und Plus, wie viele Getränke darüber bezahlt werden. Ein Kartenfeld deckt den Getränkepreis von 4 €. Pfand und Zusätze werden separat berechnet. Der Kartenkauf kostet 35 €. Die Karte und ihr Restbestand werden am Stand kontrolliert.
+Quittensaft kostet 4 € und wird wie Bratapfelpunsch mit Becherpfand sowie optional Amaretto oder Calvados verkauft. Sobald Punsch oder Quittensaft auf dem Bon steht, wählt man bei **10er-Karte** mit Minus und Plus, wie viele Getränke darüber bezahlt werden. Ein Kartenfeld deckt den jeweiligen Getränkepreis. Pfand und Zusätze werden separat berechnet. Bei unterschiedlichen Getränkepreisen werden die ältesten passenden Getränke zuerst eingelöst. Der Kartenkauf kostet ursprünglich 35 €. Die Karte und ihr Restbestand werden am Stand kontrolliert.
 
 Bei einem Deckel kann die Karte bereits beim Buchen einer Runde oder erst bei der gemeinsamen Abrechnung eingesetzt werden. Der Verlauf zeigt die eingelösten Kartenfelder. Bereits vor dieser Änderung gebuchte Runden behalten ihren Betrag einschließlich Pfand. Dieses Pfand lässt sich bei der Abrechnung als Rückgabe abziehen.
 
@@ -18,9 +18,13 @@ Offene Deckel und die letzten 50 abgerechneten Bestellungen bleiben im Browser a
 
 Auf Tablets im Querformat erscheint der Verlauf neben der Kasse. In der Verlaufsspalte lässt sich **Links** oder **Rechts** auswählen. Über **Verlauf** unten in der Kasse lässt sich die Spalte aus- und wieder einblenden. Die Auswahl wird im Browser gespeichert.
 
+## Preise einstellen
+
+Über das Zahnrad oben lassen sich Produktpreise, Zusätze und Pfand ändern. Die Preise werden im Browser der jeweiligen Kasse gespeichert. Bereits abgeschlossene Bestellungen und gebuchte Deckelrunden behalten ihre ursprünglichen Preise. Ein noch offener Bon wird mit den neuen Preisen berechnet. Online- und Offline-Kasse verwalten ihre Einstellungen jeweils getrennt.
+
 ## Offline verwenden
 
-Mit dem Download-Pfeil oben in der Kasse die **Bratapfelrechner.html** speichern und die Datei im Browser öffnen. Sie enthält Kassenlogik, Styles und Bilder und funktioniert ohne Internet. Der Download enthält die Anwendung. Offene Deckel und Verlauf gehören zum Speicher der jeweils geöffneten Kasse.
+In den Einstellungen **Offline-Datei herunterladen** wählen und die **Bratapfelrechner.html** speichern und die Datei im Browser öffnen. Sie enthält Kassenlogik, Styles und Bilder und funktioniert ohne Internet. Der Download enthält die Anwendung. Offene Deckel und Verlauf gehören zum Speicher der jeweils geöffneten Kasse.
 
 ## Entwickeln und veröffentlichen
 

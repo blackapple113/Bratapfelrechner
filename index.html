@@ -15,9 +15,7 @@
       <div class="display-head">
         <h1 class="app-title">Bratapfelrechner</h1>
         <button id="tabs-button" type="button" class="tabs-button" aria-haspopup="dialog">Deckel</button>
-        <a class="icon-button" href="dist/Bratapfelrechner.html" download="Bratapfelrechner.html" aria-label="Offline-Datei herunterladen" title="Offline-Datei herunterladen">⤓</a>
-
-
+        <button id="settings-button" class="icon-button" type="button" aria-label="Einstellungen öffnen" title="Einstellungen">⚙</button>
         <button
           id="fullscreen-button"
           class="icon-button"
@@ -127,6 +125,20 @@
     </div>
     <section id="history-list" class="history-list"></section>
   </main>
+
+  <dialog id="price-dialog" class="price-dialog" aria-labelledby="price-title">
+    <div class="sheet-head">
+      <h2 id="price-title" class="sheet-title">Einstellungen</h2>
+      <button id="price-close" class="sheet-close" type="button" aria-label="Einstellungen schließen">×</button>
+    </div>
+    <form id="price-form">
+      <h3 class="settings-section-title">Preise &amp; Pfand</h3>
+      <div id="price-fields"></div>
+      <p id="price-error" role="alert"></p>
+      <button id="price-save" class="tab-action primary w-full" type="submit">Preise speichern</button>
+    </form>
+    <a class="offline-download" href="dist/Bratapfelrechner.html" download="Bratapfelrechner.html">Offline-Datei herunterladen</a>
+  </dialog>
 
   <dialog id="history-confirm" class="confirm-dialog" aria-labelledby="history-confirm-title">
     <h2 id="history-confirm-title" class="sheet-title">Verlauf leeren?</h2>
